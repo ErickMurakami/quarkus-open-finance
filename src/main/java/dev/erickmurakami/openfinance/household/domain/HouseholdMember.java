@@ -57,5 +57,6 @@ public class HouseholdMember {
         this.user = user;
         this.role = role;
         this.status = status;
+        this.joinedAt = LocalDateTime.now();
     }
 }
