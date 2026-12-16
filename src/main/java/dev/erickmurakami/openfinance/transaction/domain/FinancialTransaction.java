@@ -13,8 +13,8 @@ import jakarta.persistence.*;
     name = "financial_transactions",
     uniqueConstraints = {
         @UniqueConstraint(
-            name = "uk_transaction_provider_id",
-            columnNames = {"provider", "provider_transaction_id", "financial_account_id"}
+            name = "uk_transaction_account_provider_id",
+            columnNames = {"financial_account_id", "provider_transaction_id"}
         )
     }
 )
