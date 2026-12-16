@@ -33,4 +33,15 @@ public class AppUser {
 
     @Enumerated(EnumType.STRING)
     private UserStatus status;
+
+    protected AppUser() {
+    }
+
+    public AppUser(String googleSubject, String email, String name, UserRole role, UserStatus status) {
+        this.googleSubject = googleSubject;
+        this.email = email;
+        this.name = name;
+        this.role = role;
+        this.status = status;
+    }
 }
