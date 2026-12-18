@@ -52,7 +52,7 @@ CREATE TABLE financial_accounts (
     provider_account_id VARCHAR(100) NOT NULL,
     masked_number VARCHAR(120) NOT NULL,
     current_balance NUMERIC(19,2) NOT NULL,
-    balance_update_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
+    balance_updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL,
     provider VARCHAR(50) NOT NULL,
     external_item_id VARCHAR(120),
     status VARCHAR(30),
