@@ -110,7 +110,7 @@ CREATE TABLE financial_transactions (
     type VARCHAR(255) NOT NULL,
     status VARCHAR(255) NOT NULL,
     transaction_date TIMESTAMP WITH TIME ZONE NOT NULL,
-    posted_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    posted_at TIMESTAMP WITH TIME ZONE,
     installment_number INTEGER,
 
     CONSTRAINT fk_transaction_account FOREIGN KEY (financial_account_id) REFERENCES financial_accounts (id),
