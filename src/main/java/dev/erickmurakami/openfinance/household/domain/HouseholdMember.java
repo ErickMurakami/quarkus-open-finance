@@ -59,4 +59,28 @@ public class HouseholdMember {
         this.status = status;
         this.joinedAt = LocalDateTime.now();
     }
+
+	public UUID getId() {
+		return id;
+	}
+
+	public Household getHousehold() {
+		return household;
+	}
+
+	public AppUser getUser() {
+		return user;
+	}
+
+	public HouseholdRole getRole() {
+		return role;
+	}
+
+	public HouseholdMemberStatus getStatus() {
+		return status;
+	}
+
+	public LocalDateTime getJoinedAt() {
+		return joinedAt;
+	}
 }

@@ -37,11 +37,36 @@ public class AppUser {
     protected AppUser() {
     }
 
-    public AppUser(String googleSubject, String email, String name, UserRole role, UserStatus status) {
+    public AppUser(String googleSubject, String email, String name, UserStatus status) {
         this.googleSubject = googleSubject;
         this.email = email;
         this.name = name;
-        this.role = role;
         this.status = status;
     }
+
+	public UUID getId() {
+		return id;
+	}
+
+	public String getGoogleSubject() {
+		return googleSubject;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public UserRole getRole() {
+		return role;
+	}
+
+	public UserStatus getStatus() {
+		return status;
+	}
+
+
 }

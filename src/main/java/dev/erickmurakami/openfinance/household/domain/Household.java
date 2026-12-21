@@ -34,4 +34,20 @@ public class Household {
         this.currencyCode = currencyCode;
         this.timezone = timezone;
     }
+
+	public UUID getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public String getCurrencyCode() {
+		return currencyCode;
+	}
+
+	public String getTimezone() {
+		return timezone;
+	}
 }
