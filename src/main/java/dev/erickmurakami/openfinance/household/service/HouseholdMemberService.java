@@ -1,0 +1,19 @@
+package dev.erickmurakami.openfinance.household.service;
+
+import java.util.UUID;
+
+import dev.erickmurakami.openfinance.household.repository.HouseholdMemberRepository;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+
+@ApplicationScoped
+public class HouseholdMemberService {
+
+    @Inject
+    HouseholdMemberRepository repository;
+
+    public boolean isActiveMember(UUID userId){
+        return repository.findActiveByUserId(userId).isPresent();
+    }
+
+}
