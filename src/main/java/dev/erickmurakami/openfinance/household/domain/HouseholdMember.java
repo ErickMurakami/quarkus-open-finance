@@ -46,7 +46,7 @@ public class HouseholdMember {
     @Column(nullable = false)
     private HouseholdMemberStatus status;
 
-    @Column(nullable = false)
+    @Column(name = "joined_at", nullable = false)
     private LocalDateTime joinedAt;
 
     protected HouseholdMember() {

@@ -20,16 +20,16 @@ public class FinancialInstitution {
     @Column(nullable = false)
     private String provider;
 
-    @Column(nullable = false)
+    @Column(name = "provider_connector_id", nullable = false)
     private String providerConnectorId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 120)
     private String name;
 
-    @Column(nullable = false)
+    @Column(name = "logo_url", nullable = false, length = 2048)
     private String logoUrl;
 
-    @Column(nullable = false)
+    @Column(name = "country_code", nullable = false)
     private String countryCode;
 
     protected FinancialInstitution() {

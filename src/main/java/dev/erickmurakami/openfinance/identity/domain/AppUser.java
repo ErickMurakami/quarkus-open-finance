@@ -19,7 +19,7 @@ public class AppUser {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "google_subject", nullable = false, unique = true)
     private String googleSubject;
 
     @Column(nullable = false)
@@ -29,9 +29,7 @@ public class AppUser {
     private String name;
 
     @Enumerated(EnumType.STRING)
-    private UserRole role;
-
-    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private UserStatus status;
 
     protected AppUser() {
@@ -58,10 +56,6 @@ public class AppUser {
 
 	public String getName() {
 		return name;
-	}
-
-	public UserRole getRole() {
-		return role;
 	}
 
 	public UserStatus getStatus() {

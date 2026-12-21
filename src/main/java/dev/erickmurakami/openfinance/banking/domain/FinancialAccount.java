@@ -34,29 +34,29 @@ public class FinancialAccount {
     @JoinColumn(name = "financial_institution_id", nullable = false)
     private FinancialInstitution financialInstitution;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 120)
     private String name;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AccountType type;
 
-    @Column(nullable = false, length = 3)
+    @Column(name = "currency_code", nullable = false, length = 3)
     private String currencyCode;
 
-    @Column(nullable = false)
+    @Column(name = "provider_account_id", nullable = false, length = 255)
     private String providerAccountId;
 
-    @Column(nullable = false)
+    @Column(name = "masked_number", nullable = false, length = 120)
     private String maskedNumber;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(name = "current_balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal currentBalance;
 
     @Embedded
     private BankConnection bankConnection;
 
-    @Column(nullable = false)
+    @Column(name = "balance_updated_at", nullable = false)
     private Instant balanceUpdatedAt;
 
     protected FinancialAccount() {

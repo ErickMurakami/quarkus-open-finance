@@ -17,13 +17,13 @@ public class Household {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "name", nullable = false)
+    @Column(name = "name", nullable = false, length = 120)
     private String name;
 
-    @Column(length = 3, nullable = false)
+    @Column(name = "currency_code", length = 3, nullable = false)
     private String currencyCode;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 64)
     private String timezone;
 
     protected Household() {

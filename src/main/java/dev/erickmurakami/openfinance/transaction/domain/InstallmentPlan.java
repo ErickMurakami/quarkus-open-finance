@@ -32,23 +32,23 @@ public class InstallmentPlan {
     @Column(nullable = false)
     private String description;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(name = "total_amount", nullable = false, precision = 19, scale = 2)
     private BigDecimal totalAmount;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(name = "installment_amount", nullable = false, precision = 19, scale = 2)
     private BigDecimal installmentAmount;
 
-    @Column(nullable = false)
+    @Column(name = "total_installments", nullable = false)
     private Integer totalInstallments;
 
-    @Column(nullable = false)
+    @Column(name = "purchase_date", nullable = false)
     private LocalDate purchaseDate;
 
-    @Column(nullable = false, length = 3)
+    @Column(name = "currency_code", nullable = false, length = 3)
     private String currencyCode;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(name = "status", nullable = false)
     private InstallmentPlanStatus status;
 
     protected InstallmentPlan() {

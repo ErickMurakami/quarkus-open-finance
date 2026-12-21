@@ -26,13 +26,13 @@ public class AccountBalance {
     @JoinColumn(name = "financial_account_id", nullable = false)
     private FinancialAccount financialAccount;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(name = "available_balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal availableBalance;
 
-    @Column(nullable = false, precision = 19, scale = 2)
+    @Column(name = "current_balance", nullable = false, precision = 19, scale = 2)
     private BigDecimal currentBalance;
 
-    @Column(nullable = false)
+    @Column(name = "recorded_at", nullable = false)
     private Instant recordedAt;
 
     protected AccountBalance() {
