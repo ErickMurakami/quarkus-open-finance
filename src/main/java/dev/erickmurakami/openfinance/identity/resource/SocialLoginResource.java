@@ -1,6 +1,7 @@
 package dev.erickmurakami.openfinance.identity.resource;
 
 import org.eclipse.microprofile.jwt.JsonWebToken;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
 import dev.erickmurakami.openfinance.household.dto.HouseholdRequest;
 import dev.erickmurakami.openfinance.identity.dto.SocialIdentityRequest;
@@ -31,6 +32,7 @@ public class SocialLoginResource {
 
     @POST
     @Path("/login")
+    @RequestBody(required = false)
     public SocialLoginResponse login(@Valid HouseholdRequest request){
         SocialIdentityRequest id = new SocialIdentityRequest(
            jwt.getSubject(),
