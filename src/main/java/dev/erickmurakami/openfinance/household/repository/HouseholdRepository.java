@@ -1,7 +1,5 @@
 package dev.erickmurakami.openfinance.household.repository;
 
-import java.util.Optional;
-
 import dev.erickmurakami.openfinance.household.domain.Household;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -9,7 +7,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 @ApplicationScoped
 public class HouseholdRepository implements PanacheRepository<Household>{
 
-    public Optional<Household> findFirst(){
-        return findAll().firstResultOptional();
+    public boolean existsAnyHousehold(){
+        return count() > 0;
+    }
+
+    public void lockBootstrap(){
+        getEntityManager().createNamedQuery("""
+            SELECT pg_advisory_xact_lock(hashtext('open-finance-household-bootstrap'))
+            """).getSingleResult();
     }
 }

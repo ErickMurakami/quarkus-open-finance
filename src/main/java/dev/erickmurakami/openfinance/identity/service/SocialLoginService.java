@@ -11,6 +11,7 @@ import dev.erickmurakami.openfinance.identity.dto.SocialLoginResponse;
 import io.quarkus.security.ForbiddenException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
 
 @ApplicationScoped
@@ -25,6 +26,7 @@ public class SocialLoginService {
 	@Inject
 	HouseholdMemberService memberService;
 
+	@Transactional
 	public SocialLoginResponse login(SocialIdentityRequest identity, HouseholdRequest householdRequest){
 	    validate(identity);
 		var existing = userService.findByGoogleSubject(identity.sub());
@@ -36,7 +38,8 @@ public class SocialLoginService {
 			    throw new ForbiddenException("User is not active");
 			}
 
-			HouseholdResponse household = householdService.findFirst();
+			HouseholdResponse household = memberService.findActiveHouseholdByUserId(user.id())
+			    .orElseThrow(() -> new ForbiddenException("User is not an active household member"));
 
 			if(!memberService.isActiveMember(user.id())){
                 throw new ForbiddenException("User is not an active household member");
@@ -44,7 +47,7 @@ public class SocialLoginService {
 
 			return new SocialLoginResponse(user, household, false);
 		}
-		if(householdService.findFirst() != null){
+		if(householdService.existsAnyHousehold()){
 		    throw new ForbiddenException("User is not authorized");
 		}
 

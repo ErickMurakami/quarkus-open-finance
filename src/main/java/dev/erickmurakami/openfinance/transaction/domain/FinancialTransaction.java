@@ -40,7 +40,7 @@ public class FinancialTransaction {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
 
-    @Column(nullable = false, length = 3)
+    @Column(name = "currency_code", nullable = false, length = 3)
     private String currencyCode;
 
     @Enumerated(EnumType.STRING)
@@ -51,10 +51,10 @@ public class FinancialTransaction {
     @Column(nullable = false)
     private TransactionStatus status;
 
-    @Column(nullable = false)
+    @Column(name = "transaction_date", nullable = false)
     private Instant transactionDate;
 
-    @Column(nullable = false)
+    @Column(name = "posted_at", nullable = false)
     private Instant postedAt;
 
     @ManyToOne(fetch = FetchType.LAZY)
