@@ -11,7 +11,6 @@ import io.quarkus.oidc.IdToken;
 import io.quarkus.oidc.OidcSession;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
-import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Produces;
@@ -38,7 +37,7 @@ public class SocialLoginResource {
     @POST
     @Path("/login")
     @RequestBody(required = false)
-    public SocialLoginResponse login(@Valid HouseholdRequest request){
+    public SocialLoginResponse login(HouseholdRequest request){
         SocialIdentityRequest id = new SocialIdentityRequest(
            jwt.getSubject(),
            jwt.getClaim("email"),

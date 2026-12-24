@@ -18,6 +18,8 @@ import dev.erickmurakami.openfinance.identity.repository.AppUserRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Validator;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.NotFoundException;
 
@@ -32,6 +34,9 @@ public class HouseholdService {
 
     @Inject
     AppUserRepository userRepository;
+
+    @Inject
+    Validator validator;
 
     public boolean existsAnyHousehold(){
         return householdRepository.existsAnyHousehold();
@@ -79,5 +84,17 @@ public class HouseholdService {
 
     public void lockBootstrap(){
         householdRepository.lockBootstrap();
+    }
+
+    public void validateHouseholdRequest(HouseholdRequest request){
+        if(request == null){
+		    throw new BadRequestException("Household information is required");
+		}
+
+        var violations = validator.validate(request);
+
+        if(!violations.isEmpty()){
+            throw new ConstraintViolationException(violations);
+        }
     }
 }

@@ -54,9 +54,7 @@ public class SocialLoginService {
 		    throw new ForbiddenException("User is not authorized");
 		}
 
-		if(householdRequest == null){
-		    throw new BadRequestException("Household information is required for the first login");
-		}
+		householdService.validateHouseholdRequest(householdRequest);
 
 		AppUserResponse user = userService.create(identity);
 
