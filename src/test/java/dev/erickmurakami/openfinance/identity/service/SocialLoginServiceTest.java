@@ -3,7 +3,6 @@ package dev.erickmurakami.openfinance.identity.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.gradle.internal.impldep.javax.inject.Inject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +13,7 @@ import dev.erickmurakami.openfinance.identity.dto.SocialIdentityRequest;
 import dev.erickmurakami.openfinance.identity.repository.AppUserRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
+import jakarta.inject.Inject;
 import jakarta.validation.ConstraintViolationException;
 
 @QuarkusTest
