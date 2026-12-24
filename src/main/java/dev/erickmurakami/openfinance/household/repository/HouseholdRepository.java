@@ -14,6 +14,6 @@ public class HouseholdRepository implements PanacheRepository<Household>{
     public void lockBootstrap(){
         getEntityManager().createNativeQuery("""
             SELECT pg_advisory_xact_lock(hashtext('open-finance-household-bootstrap'))
-            """).getSingleResult();
+            """, Void.class).getSingleResult();
     }
 }
