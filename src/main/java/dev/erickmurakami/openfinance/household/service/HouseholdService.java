@@ -76,4 +76,8 @@ public class HouseholdService {
             throw new BadRequestException("Invalid timezone");
         }
     }
+
+    public void lockBootstrap(){
+        householdRepository.lockBootstrap();
+    }
 }

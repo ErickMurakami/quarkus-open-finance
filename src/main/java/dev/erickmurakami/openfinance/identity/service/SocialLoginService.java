@@ -47,6 +47,9 @@ public class SocialLoginService {
 
 			return new SocialLoginResponse(user, household, false);
 		}
+
+		householdService.lockBootstrap();
+
 		if(householdService.existsAnyHousehold()){
 		    throw new ForbiddenException("User is not authorized");
 		}
