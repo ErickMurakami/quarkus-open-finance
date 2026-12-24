@@ -3,6 +3,12 @@ package dev.erickmurakami.openfinance.identity.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +19,7 @@ import dev.erickmurakami.openfinance.household.repository.HouseholdRepository;
 import dev.erickmurakami.openfinance.identity.domain.AppUser;
 import dev.erickmurakami.openfinance.identity.domain.UserStatus;
 import dev.erickmurakami.openfinance.identity.dto.SocialIdentityRequest;
+import dev.erickmurakami.openfinance.identity.dto.SocialLoginResponse;
 import dev.erickmurakami.openfinance.identity.repository.AppUserRepository;
 import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.security.ForbiddenException;
@@ -125,15 +132,8 @@ class SocialLoginServiceTest {
     void unknownIdentityCannotLoginWhenHouseholdAlreadyExists(){
         socialLoginService.login(identity(), validHousehold());
 
-        var unknown =  new SocialIdentityRequest(
-            "google-subject-2",
-            "unknown@example.com",
-            "Unknown User",
-            true
-        );
-
         assertThrows(ForbiddenException.class, () ->
-            socialLoginService.login(unknown, validHousehold())
+            socialLoginService.login(unknownIdentity(), validHousehold())
         );
 
         assertEquals(1, appUserRepository.count());
@@ -161,11 +161,61 @@ class SocialLoginServiceTest {
         assertEquals(0, memberRepository.count());
     }
 
+    @Test
+    void concurrentFirstLoginsCreateOnlyOneHousehold() throws Exception{
+        var start = new CountDownLatch(1);
+
+        Callable<Object> firstLogin = () -> {
+            start.await();
+            try{
+                return socialLoginService.login(identity(), validHousehold());
+            } catch (RuntimeException ex){
+                return ex;
+            }
+        };
+
+        Callable<Object> secondLogin = () ->{
+            start.await();
+            try{
+                return socialLoginService.login(unknownIdentity(), validHousehold());
+            } catch (RuntimeException ex){
+                return ex;
+            }
+        };
+
+        try (var executor = Executors.newFixedThreadPool(2)){
+            var first = executor.submit(firstLogin);
+            var second = executor.submit(secondLogin);
+
+            start.countDown();
+
+            var results = List.of(
+                first.get(10, TimeUnit.SECONDS),
+                second.get(10, TimeUnit.SECONDS)
+            );
+
+            assertEquals(1, results.stream().filter(SocialLoginResponse.class::isInstance).count());
+            assertEquals(1, results.stream().filter(ForbiddenException.class::isInstance).count());
+        }
+        assertEquals(1, appUserRepository.count());
+        assertEquals(1, householdRepository.count());
+        assertEquals(1, memberRepository.count());
+    }
+
     private SocialIdentityRequest identity(){
         return new SocialIdentityRequest(
             "google-subject-1",
             "test@example.com",
             "Test User",
+            true
+        );
+    }
+
+    private SocialIdentityRequest unknownIdentity(){
+        return  new SocialIdentityRequest(
+            "google-subject-2",
+            "unknown@example.com",
+            "Unknown User",
             true
         );
     }
