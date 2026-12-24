@@ -8,6 +8,7 @@ import dev.erickmurakami.openfinance.identity.dto.SocialIdentityRequest;
 import dev.erickmurakami.openfinance.identity.dto.SocialLoginResponse;
 import dev.erickmurakami.openfinance.identity.service.SocialLoginService;
 import io.quarkus.oidc.IdToken;
+import io.quarkus.oidc.OidcSession;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -15,6 +16,7 @@ import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.Path;
 
 @Path("/auth")
@@ -26,6 +28,9 @@ public class SocialLoginResource {
     @Inject
     @IdToken
     JsonWebToken jwt;
+
+    @Inject
+    OidcSession session;
 
     @Inject
     SocialLoginService service;
@@ -41,5 +46,12 @@ public class SocialLoginResource {
            Boolean.TRUE.equals(jwt.getClaim("email_verified")));
 
         return service.login(id, request);
+    }
+
+    @POST
+    @Path("/logout")
+    public Response logoout(){
+        session.logout().await().indefinitely();
+        return Response.noContent().build();
     }
 }
