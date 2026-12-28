@@ -89,6 +89,14 @@ public class HouseholdInvitation {
         this.updatedAt = createdAt;
     }
 
+
+    public void revoke(AppUser user, Instant now){
+        this.revokedBy = user;
+        this.revokedAt = now;
+        this.status = HouseholdInvitationStatus.REVOKED;
+        this.updatedAt = now;
+    }
+
 	public UUID getId() {
 		return id;
 	}
