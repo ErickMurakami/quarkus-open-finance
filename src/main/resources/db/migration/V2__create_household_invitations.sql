@@ -12,6 +12,7 @@ CREATE TABLE household_invitations (
     revoked_at TIMESTAMP WITH TIME ZONE,
     revoked_by_user_id UUID,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    rejected_at TIMESTAMP WITH TIME ZONE,
 
     CONSTRAINT fk_household_invitations_household_id FOREIGN KEY (household_id) REFERENCES households(id),
     CONSTRAINT fk_household_invitations_invited_by_id FOREIGN KEY (invited_by_user_id) REFERENCES app_users(id),

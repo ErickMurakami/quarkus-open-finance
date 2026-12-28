@@ -17,7 +17,7 @@ public class HouseholdInvitationRepository implements PanacheRepository<Househol
 
 	public Optional<HouseholdInvitation> findPendingByHouseholdIdAndInvitedEmail(UUID householdId,
 	        String invitedEmail){
-	    return find("householdId = ?1 and invitedEmail = ?2 and status = ?3",
+	    return find("household.id = ?1 and invitedEmail = ?2 and status = ?3",
 				householdId, invitedEmail, HouseholdInvitationStatus.PENDING).firstResultOptional();
 	}
 }

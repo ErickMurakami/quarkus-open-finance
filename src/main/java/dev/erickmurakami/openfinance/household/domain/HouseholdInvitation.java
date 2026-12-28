@@ -65,6 +65,9 @@ public class HouseholdInvitation {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "rejected_at", nullable = true)
+    private Instant rejectedAt;
+
     protected HouseholdInvitation(){
     }
 
@@ -138,5 +141,7 @@ public class HouseholdInvitation {
 		return updatedAt;
 	}
 
-
+	public Instant getRejectedAt(){
+	    return rejectedAt;
+	}
 }
