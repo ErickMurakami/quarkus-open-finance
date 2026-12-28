@@ -96,6 +96,10 @@ public class HouseholdInvitationService {
             throw new ForbiddenException("User is not active");
         }
 
+        if(!identityRequest.emailVerified()){
+            throw new ForbiddenException("Email is not verified");
+        }
+
         HouseholdMember membership = memberRepository.findActiveByUserId(inviter.getId())
             .orElseThrow(() -> new NotFoundException("Household not available"));
 
