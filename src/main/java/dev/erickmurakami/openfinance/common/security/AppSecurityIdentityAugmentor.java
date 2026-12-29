@@ -23,6 +23,10 @@ public class AppSecurityIdentityAugmentor implements SecurityIdentityAugmentor {
     @Inject
     HouseholdMemberRepository memberRepository;
 
+    public static final String APP_USER_ID = "userId";
+    public static final String MEMBERSHIPS = "memberships";
+    public static final String EMAIL = "email";
+
     @Override
     public Uni<SecurityIdentity> augment(SecurityIdentity identity, AuthenticationRequestContext context) {
         if (identity.isAnonymous()) {
@@ -38,9 +42,9 @@ public class AppSecurityIdentityAugmentor implements SecurityIdentityAugmentor {
         return userRepository.findByGoogleSubject(subject)
                 .filter(u -> u.getStatus() == UserStatus.ACTIVE)
                 .map(u -> (SecurityIdentity) QuarkusSecurityIdentity.builder(identity)
-                        .addAttribute("userId", u.getId())
-                        .addAttribute("email", u.getEmail())
-                        .addAttribute("memberships", loadMemberships(u))
+                        .addAttribute(APP_USER_ID, u.getId())
+                        .addAttribute(EMAIL, u.getEmail())
+                        .addAttribute(MEMBERSHIPS, loadMemberships(u))
                         .build())
                 .orElse(identity);
     }

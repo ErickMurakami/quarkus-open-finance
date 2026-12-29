@@ -3,6 +3,7 @@ package dev.erickmurakami.openfinance.household.service;
 import java.util.List;
 import java.util.UUID;
 
+import dev.erickmurakami.openfinance.common.security.AppSecurityIdentityAugmentor;
 import dev.erickmurakami.openfinance.common.security.MembershipClaim;
 import dev.erickmurakami.openfinance.household.domain.HouseholdMember;
 import dev.erickmurakami.openfinance.household.domain.HouseholdRole;
@@ -43,7 +44,7 @@ public class HouseholdAccessService {
     }
 
     public MembershipClaim requireHouseholdManager(SecurityIdentity identity, UUID householdId) {
-        List<MembershipClaim> memberships = identity.getAttribute("memberships");
+        List<MembershipClaim> memberships = identity.getAttribute(AppSecurityIdentityAugmentor.MEMBERSHIPS);
 
         MembershipClaim membership = memberships.stream()
                 .filter(m -> m.householdId().equals(householdId))
