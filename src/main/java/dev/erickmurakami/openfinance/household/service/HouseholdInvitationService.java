@@ -50,9 +50,8 @@ public class HouseholdInvitationService {
 
     @Transactional
     public HouseholdInvitationResponse create(
-        SocialIdentityRequest identity,
-        CreateHouseholdInvitationRequest request
-    ) {
+            SocialIdentityRequest identity,
+            CreateHouseholdInvitationRequest request) {
         InviterContext inviter = requireInviter(identity);
 
         Household household = inviter.household();
@@ -60,9 +59,9 @@ public class HouseholdInvitationService {
         Instant now = Instant.now();
 
         String invitedEmail = request
-            .invitedEmail()
-            .trim()
-            .toLowerCase(Locale.ROOT);
+                .invitedEmail()
+                .trim()
+                .toLowerCase(Locale.ROOT);
 
         ensureInvitedIsNotMember(household, invitedEmail);
         validateInvitation(inviter.inviter(), invitedEmail, household);
@@ -71,13 +70,12 @@ public class HouseholdInvitationService {
         String tokenHash = hashToken(token);
 
         HouseholdInvitation invitation = new HouseholdInvitation(
-            household,
-            invitedEmail,
-            tokenHash,
-            inviter.inviter(),
-            now,
-            now.plus(5, ChronoUnit.HOURS)
-        );
+                household,
+                invitedEmail,
+                tokenHash,
+                inviter.inviter(),
+                now,
+                now.plus(5, ChronoUnit.HOURS));
         invitationRepository.persist(invitation);
         return HouseholdInvitationResponse.fromDomain(invitation, token);
     }
@@ -87,15 +85,13 @@ public class HouseholdInvitationService {
         InviterContext revoker = requireInviter(identity);
 
         HouseholdInvitation invitation = invitationRepository
-            .findByIdOptional(invitationId)
-            .orElseThrow(() -> new NotFoundException("Invitation not found"));
+                .findByIdOptional(invitationId)
+                .orElseThrow(() -> new NotFoundException("Invitation not found"));
 
-        if (
-            !invitation
+        if (!invitation
                 .getHousehold()
                 .getId()
-                .equals(revoker.household().getId())
-        ) {
+                .equals(revoker.household().getId())) {
             throw new NotFoundException("Invitation not found");
         }
 
@@ -110,9 +106,8 @@ public class HouseholdInvitationService {
     @Transactional
     public void reject(SocialIdentityRequest invited, String token) {
         HouseholdInvitation invitation = requireInvitationForInvitee(
-            invited,
-            token
-        );
+                invited,
+                token);
         if (invitation.getStatus() == HouseholdInvitationStatus.REJECTED) {
             return;
         }
@@ -124,27 +119,27 @@ public class HouseholdInvitationService {
 
     @Transactional
     public SocialLoginResponse accept(
-        SocialIdentityRequest invited,
-        String token
-    ) {
+            SocialIdentityRequest invited,
+            String token) {
         HouseholdInvitation invitation = requireInvitationForInvitee(
-            invited,
-            token
-        );
+                invited,
+                token);
         Instant now = Instant.now();
         validatePendingInvitation(invitation, now);
         Optional<AppUser> userOptional = userRepository.findByGoogleSubject(
-            invited.sub()
-        );
+                invited.sub());
         AppUser user;
         boolean created;
         if (userOptional.isEmpty()) {
+            String username = invited.name() == null ||
+                    invited.name().isBlank()
+                            ? "User"
+                            : invited.name().trim();
             user = new AppUser(
-                invited.sub(),
-                invited.email().trim().toLowerCase(Locale.ROOT),
-                invited.name(),
-                UserStatus.ACTIVE
-            );
+                    invited.sub(),
+                    invited.email().trim().toLowerCase(Locale.ROOT),
+                    username,
+                    UserStatus.ACTIVE);
             userRepository.persistAndFlush(user);
             created = true;
         } else {
@@ -155,25 +150,22 @@ public class HouseholdInvitationService {
             }
             if (memberRepository.findActiveByUserId(user.getId()).isPresent()) {
                 throw new ClientErrorException(
-                    "User already is a member of this household",
-                    409
-                );
+                        "User is already a member of this household",
+                        409);
             }
         }
         HouseholdMember membership = new HouseholdMember(
-            invitation.getHousehold(),
-            user,
-            HouseholdRole.MEMBER,
-            HouseholdMemberStatus.ACTIVE
-        );
+                invitation.getHousehold(),
+                user,
+                HouseholdRole.MEMBER,
+                HouseholdMemberStatus.ACTIVE);
         memberRepository.persist(membership);
         invitation.accept(user, now);
         invitationRepository.flush();
         return new SocialLoginResponse(
-            AppUserResponse.fromDomain(user),
-            HouseholdResponse.fromDomain(invitation.getHousehold()),
-            created
-        );
+                AppUserResponse.fromDomain(user),
+                HouseholdResponse.fromDomain(invitation.getHousehold()),
+                created);
     }
 
     private String generateToken() {
@@ -183,10 +175,12 @@ public class HouseholdInvitationService {
     }
 
     private String hashToken(String token) {
+        if (token == null || token.isBlank()) {
+            throw new BadRequestException("Token is required");
+        }
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(
-                token.getBytes(StandardCharsets.UTF_8)
-            );
+                    token.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest);
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException("SHA-256 not available", ex);
@@ -194,13 +188,12 @@ public class HouseholdInvitationService {
     }
 
     private HouseholdInvitation requireInvitationForInvitee(
-        SocialIdentityRequest identity,
-        String token
-    ) {
+            SocialIdentityRequest identity,
+            String token) {
         String tokenHash = hashToken(token);
         HouseholdInvitation invitation = invitationRepository
-            .findByTokenHash(tokenHash)
-            .orElseThrow(() -> new NotFoundException("Invitation not found"));
+                .findByTokenHash(tokenHash)
+                .orElseThrow(() -> new NotFoundException("Invitation not found"));
 
         requireSocialIdentity(identity);
         String invitedEmail = identity.email().trim().toLowerCase(Locale.ROOT);
@@ -211,40 +204,34 @@ public class HouseholdInvitationService {
     }
 
     private InviterContext requireInviter(
-        SocialIdentityRequest identityRequest
-    ) {
+            SocialIdentityRequest identityRequest) {
         requireSocialIdentity(identityRequest);
 
         AppUser inviter = userRepository
-            .findByGoogleSubject(identityRequest.sub())
-            .orElseThrow(() -> new NotFoundException("Inviter not found!"));
+                .findByGoogleSubject(identityRequest.sub())
+                .orElseThrow(() -> new NotFoundException("Inviter not found!"));
 
         if (inviter.getStatus() != UserStatus.ACTIVE) {
             throw new ForbiddenException("User is not active");
         }
 
         HouseholdMember membership = memberRepository
-            .findActiveByUserId(inviter.getId())
-            .orElseThrow(() ->
-                new NotFoundException("Household not available")
-            );
+                .findActiveByUserId(inviter.getId())
+                .orElseThrow(() -> new NotFoundException("Household not available"));
 
         if (membership.getRole() == HouseholdRole.MEMBER) {
             throw new ForbiddenException(
-                "Only owners or Admins can invite members"
-            );
+                    "Only owners or Admins can invite members");
         }
 
         return new InviterContext(inviter, membership);
     }
 
     private void ensureInvitedIsNotMember(
-        Household household,
-        String invitedEmail
-    ) {
+            Household household,
+            String invitedEmail) {
         Optional<AppUser> userOptional = userRepository.findByEmail(
-            invitedEmail
-        );
+                invitedEmail);
         if (userOptional.isPresent()) {
             AppUser user = userOptional.get();
             if (memberRepository.findActiveByUserId(user.getId()).isPresent()) {
@@ -254,36 +241,30 @@ public class HouseholdInvitationService {
     }
 
     private void requireSocialIdentity(SocialIdentityRequest identity) {
-        if (
-            identity == null ||
-            identity.email() == null ||
-            identity.email().isBlank() ||
-            identity.sub() == null ||
-            identity.sub().isBlank() ||
-            !identity.emailVerified()
-        ) {
+        if (identity == null ||
+                identity.email() == null ||
+                identity.email().isBlank() ||
+                identity.sub() == null ||
+                identity.sub().isBlank() ||
+                !identity.emailVerified()) {
             throw new ForbiddenException("Invalid social Identity");
         }
     }
 
     private void validateInvitation(
-        AppUser inviter,
-        String invitedEmail,
-        Household household
-    ) {
-        Optional<HouseholdInvitation> invitationOptional =
-            invitationRepository.findPendingByHouseholdIdAndInvitedEmail(
+            AppUser inviter,
+            String invitedEmail,
+            Household household) {
+        Optional<HouseholdInvitation> invitationOptional = invitationRepository.findPendingByHouseholdIdAndInvitedEmail(
                 household.getId(),
-                invitedEmail
-            );
+                invitedEmail);
         if (invitationOptional.isPresent()) {
             HouseholdInvitation invitation = invitationOptional.get();
             Instant now = Instant.now();
             if (invitation.getExpiresAt().isAfter(now)) {
                 throw new ClientErrorException(
-                    "A pending invitation already exists for this email, revoke it to generate another",
-                    409
-                );
+                        "A pending invitation already exists for this email, revoke it to generate another",
+                        409);
             }
             invitation.revoke(inviter, now);
             invitationRepository.flush();
@@ -291,9 +272,8 @@ public class HouseholdInvitationService {
     }
 
     private void validatePendingInvitation(
-        HouseholdInvitation invitation,
-        Instant now
-    ) {
+            HouseholdInvitation invitation,
+            Instant now) {
         if (invitation.getStatus() != HouseholdInvitationStatus.PENDING) {
             throw new ClientErrorException("Invitation is not pending", 409);
         }
