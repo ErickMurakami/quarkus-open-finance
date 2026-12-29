@@ -89,15 +89,20 @@ public class HouseholdInvitationService {
     }
 
     private InviterContext requireInviter(SocialIdentityRequest identityRequest){
+        if(identityRequest == null
+            ||identityRequest.email() == null
+            ||identityRequest.email().isBlank()
+            ||identityRequest.sub() == null
+            ||identityRequest.sub().isBlank()
+            ||!identityRequest.emailVerified()){
+            throw new ForbiddenException("Email is not verified");
+        }
+
         AppUser inviter = userRepository.findByGoogleSubject(identityRequest.sub())
             .orElseThrow(() -> new NotFoundException("Inviter not found!"));
 
         if(inviter.getStatus() != UserStatus.ACTIVE){
             throw new ForbiddenException("User is not active");
-        }
-
-        if(!identityRequest.emailVerified()){
-            throw new ForbiddenException("Email is not verified");
         }
 
         HouseholdMember membership = memberRepository.findActiveByUserId(inviter.getId())
