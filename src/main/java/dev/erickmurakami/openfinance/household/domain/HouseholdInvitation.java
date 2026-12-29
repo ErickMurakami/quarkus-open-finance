@@ -97,6 +97,12 @@ public class HouseholdInvitation {
         this.updatedAt = now;
     }
 
+    public void reject(Instant now){
+        this.rejectedAt = now;
+        this.status = HouseholdInvitationStatus.REJECTED;
+        this.updatedAt = now;
+    }
+    
 	public UUID getId() {
 		return id;
 	}
