@@ -1,5 +1,6 @@
 package dev.erickmurakami.openfinance.household.service;
 
+import dev.erickmurakami.openfinance.common.security.MembershipClaim;
 import dev.erickmurakami.openfinance.household.domain.Household;
 import dev.erickmurakami.openfinance.household.domain.HouseholdInvitation;
 import dev.erickmurakami.openfinance.household.domain.HouseholdInvitationStatus;
@@ -17,6 +18,7 @@ import dev.erickmurakami.openfinance.identity.dto.AppUserResponse;
 import dev.erickmurakami.openfinance.identity.dto.SocialIdentityRequest;
 import dev.erickmurakami.openfinance.identity.dto.SocialLoginResponse;
 import dev.erickmurakami.openfinance.identity.repository.AppUserRepository;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -54,12 +56,10 @@ public class HouseholdInvitationService {
 
     @Transactional
     public HouseholdInvitationResponse create(
-            SocialIdentityRequest identity,
+            SecurityIdentity identity,
             UUID householdId,
             CreateHouseholdInvitationRequest request) {
-        MembershipContext inviter = accessService.requireHouseholdManager(identity, householdId);
-
-        Household household = inviter.household();
+        MembershipClaim inviter = accessService.requireHouseholdManager(identity, householdId);
 
         Instant now = Instant.now();
 
@@ -68,17 +68,20 @@ public class HouseholdInvitationService {
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
-        ensureInvitedIsNotMember(household, invitedEmail);
-        validateInvitation(inviter.inviter(), invitedEmail, household);
+        HouseholdMember member = memberRepository.findActiveById(inviter.membershipId())
+                .orElseThrow(() -> new ForbiddenException("User not found"));
+
+        ensureInvitedIsNotMember(invitedEmail);
+        validateInvitation(member.getUser(), invitedEmail, inviter.householdId());
 
         String token = generateToken();
         String tokenHash = hashToken(token);
 
         HouseholdInvitation invitation = new HouseholdInvitation(
-                household,
+                member.getHousehold(),
                 invitedEmail,
                 tokenHash,
-                inviter.inviter(),
+                member.getUser(),
                 now,
                 now.plus(5, ChronoUnit.HOURS));
         invitationRepository.persist(invitation);
@@ -215,9 +218,7 @@ public class HouseholdInvitationService {
         return invitation;
     }
 
-    private void ensureInvitedIsNotMember(
-            Household household,
-            String invitedEmail) {
+    private void ensureInvitedIsNotMember(String invitedEmail) {
         Optional<AppUser> userOptional = userRepository.findByEmail(
                 invitedEmail);
         if (userOptional.isPresent()) {
@@ -242,9 +243,9 @@ public class HouseholdInvitationService {
     private void validateInvitation(
             AppUser inviter,
             String invitedEmail,
-            Household household) {
+            UUID householdId) {
         Optional<HouseholdInvitation> invitationOptional = invitationRepository.findPendingByHouseholdIdAndInvitedEmail(
-                household.getId(),
+                householdId,
                 invitedEmail);
         if (invitationOptional.isPresent()) {
             HouseholdInvitation invitation = invitationOptional.get();

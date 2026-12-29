@@ -1,7 +1,9 @@
 package dev.erickmurakami.openfinance.household.service;
 
+import java.util.List;
 import java.util.UUID;
 
+import dev.erickmurakami.openfinance.common.security.MembershipClaim;
 import dev.erickmurakami.openfinance.household.domain.HouseholdMember;
 import dev.erickmurakami.openfinance.household.domain.HouseholdRole;
 import dev.erickmurakami.openfinance.household.repository.HouseholdMemberRepository;
@@ -10,6 +12,7 @@ import dev.erickmurakami.openfinance.identity.domain.UserStatus;
 import dev.erickmurakami.openfinance.identity.dto.SocialIdentityRequest;
 import dev.erickmurakami.openfinance.identity.repository.AppUserRepository;
 import io.quarkus.security.ForbiddenException;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
@@ -37,6 +40,20 @@ public class HouseholdAccessService {
         }
 
         return new MembershipContext(user, member);
+    }
+
+    public MembershipClaim requireHouseholdManager(SecurityIdentity identity, UUID householdId) {
+        List<MembershipClaim> memberships = identity.getAttribute("memberships");
+
+        MembershipClaim membership = memberships.stream()
+            .filter(m -> m.householdId().equals(householdId))
+            .findFirst()
+            .orElseThrow(() -> new NotFoundException("Household not found");
+        if (membership.role() == HouseholdRole.MEMBER) {
+            throw new ForbiddenException("Only owners or admins can perform this action");
+        }
+
+        return membership;
     }
 
     private void requireSocialIdentity(SocialIdentityRequest identity) {

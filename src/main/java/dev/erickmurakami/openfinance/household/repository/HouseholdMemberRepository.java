@@ -25,4 +25,12 @@ public class HouseholdMemberRepository implements PanacheRepositoryBase<Househol
     public List<HouseholdMember> listHouseholdMembers(UUID householdId) {
         return find("household.id", householdId).list();
     }
+
+    public List<HouseholdMember> listActiveByUserId(UUID userId) {
+        return find("user.id = ?1 and status = ?2", userId, HouseholdMemberStatus.ACTIVE).list();
+    }
+
+    public Optional<HouseholdMember> findActiveById(UUID id) {
+        return find("id = ?1 and status = ?2", id, HouseholdMemberStatus.ACTIVE).firstResultOptional();
+    }
 }
