@@ -10,9 +10,11 @@ import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 import dev.erickmurakami.openfinance.household.domain.Household;
 import dev.erickmurakami.openfinance.household.domain.HouseholdInvitation;
+import dev.erickmurakami.openfinance.household.domain.HouseholdInvitationStatus;
 import dev.erickmurakami.openfinance.household.domain.HouseholdMember;
 import dev.erickmurakami.openfinance.household.domain.HouseholdRole;
 import dev.erickmurakami.openfinance.household.dto.CreateHouseholdInvitationRequest;
@@ -70,6 +72,25 @@ public class HouseholdInvitationService {
             );
         invitationRepository.persist(invitation);
         return HouseholdInvitationResponse.fromDomain(invitation, token);
+    }
+
+    @Transactional
+    public void revoke(SocialIdentityRequest identity, UUID invitationId){
+        InviterContext revoker = requireInviter(identity);
+
+        HouseholdInvitation invitation = invitationRepository.findByIdOptional(invitationId)
+            .orElseThrow(() -> new NotFoundException("Invitation not found"));
+
+        if(!invitation.getHousehold().getId().equals(revoker.household().getId())){
+            throw new NotFoundException("Invitation not found");
+        }
+
+        if(invitation.getStatus() != HouseholdInvitationStatus.PENDING){
+            throw new ClientErrorException("Invitation is not pending", 409);
+        }
+
+        invitation.revoke(revoker.inviter(), Instant.now());
+        invitationRepository.flush();
     }
 
     private String generateToken(){
