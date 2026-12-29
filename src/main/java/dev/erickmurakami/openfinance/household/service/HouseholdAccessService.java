@@ -46,9 +46,9 @@ public class HouseholdAccessService {
         List<MembershipClaim> memberships = identity.getAttribute("memberships");
 
         MembershipClaim membership = memberships.stream()
-            .filter(m -> m.householdId().equals(householdId))
-            .findFirst()
-            .orElseThrow(() -> new NotFoundException("Household not found");
+                .filter(m -> m.householdId().equals(householdId))
+                .findFirst()
+                .orElseThrow(() -> new NotFoundException("Household not found"));
         if (membership.role() == HouseholdRole.MEMBER) {
             throw new ForbiddenException("Only owners or admins can perform this action");
         }
