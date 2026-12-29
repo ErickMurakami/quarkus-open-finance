@@ -69,7 +69,11 @@ public class HouseholdInvitationService {
                 .toLowerCase(Locale.ROOT);
 
         HouseholdMember member = memberRepository.findActiveById(inviter.membershipId())
-                .orElseThrow(() -> new ForbiddenException("User not found"));
+                .orElseThrow(() -> new ForbiddenException("Household not found"));
+
+        if (!member.getHousehold().getId().equals(householdId) || !member.getUser().getId().equals(inviter.userId())) {
+            throw new NotFoundException("Household not found");
+        }
 
         ensureInvitedIsNotMember(invitedEmail);
         validateInvitation(member.getUser(), invitedEmail, inviter.householdId());
