@@ -102,7 +102,14 @@ public class HouseholdInvitation {
         this.status = HouseholdInvitationStatus.REJECTED;
         this.updatedAt = now;
     }
-    
+
+    public void accept(AppUser user, Instant now){
+        this.acceptedBy = user;
+        this.acceptedAt = now;
+        this.status = HouseholdInvitationStatus.ACCEPTED;
+        this.updatedAt = now;
+    }
+
 	public UUID getId() {
 		return id;
 	}
