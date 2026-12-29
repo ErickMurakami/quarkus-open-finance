@@ -32,6 +32,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,8 +52,9 @@ public class HouseholdInvitationService {
     @Transactional
     public HouseholdInvitationResponse create(
             SocialIdentityRequest identity,
+            UUID householdId,
             CreateHouseholdInvitationRequest request) {
-        InviterContext inviter = requireInviter(identity);
+        InviterContext inviter = requireHouseholdManager(identity, householdId);
 
         Household household = inviter.household();
 
@@ -82,11 +84,10 @@ public class HouseholdInvitationService {
 
     @Transactional
     public void revoke(SocialIdentityRequest identity, UUID invitationId) {
-        InviterContext revoker = requireInviter(identity);
-
         HouseholdInvitation invitation = invitationRepository
                 .findByIdOptional(invitationId)
                 .orElseThrow(() -> new NotFoundException("Invitation not found"));
+        InviterContext revoker = requireHouseholdManager(identity, invitation.getHousehold().getId());
 
         if (!invitation
                 .getHousehold()
@@ -168,6 +169,14 @@ public class HouseholdInvitationService {
                 created);
     }
 
+    public List<HouseholdInvitationResponse> list(SocialIdentityRequest identity, UUID householdId) {
+        requireHouseholdManager(identity, householdId);
+        return invitationRepository.listFromHouseholdId(householdId)
+                .stream()
+                .map(HouseholdInvitationResponse::fromDomain)
+                .toList();
+    }
+
     private String generateToken() {
         byte[] bytes = new byte[32];
         new SecureRandom().nextBytes(bytes);
@@ -187,6 +196,18 @@ public class HouseholdInvitationService {
         }
     }
 
+    private InviterContext requireHouseholdManager(SocialIdentityRequest identity, UUID householdId) {
+        requireSocialIdentity(identity);
+        AppUser user = userRepository.findByEmail(identity.email().trim().toLowerCase(Locale.ROOT))
+                .orElseThrow(() -> new NotFoundException("Household not found"));
+        HouseholdMember member = memberRepository.findActiveByUserId(user.getId())
+                .orElseThrow(() -> new NotFoundException("Household not found"));
+        if (member.getRole() == HouseholdRole.MEMBER) {
+            throw new ForbiddenException("Only owners or admins can manage invitations");
+        }
+        return new InviterContext(user, member);
+    }
+
     private HouseholdInvitation requireInvitationForInvitee(
             SocialIdentityRequest identity,
             String token) {
@@ -201,30 +222,6 @@ public class HouseholdInvitationService {
             throw new NotFoundException("Invitation not found");
         }
         return invitation;
-    }
-
-    private InviterContext requireInviter(
-            SocialIdentityRequest identityRequest) {
-        requireSocialIdentity(identityRequest);
-
-        AppUser inviter = userRepository
-                .findByGoogleSubject(identityRequest.sub())
-                .orElseThrow(() -> new NotFoundException("Inviter not found!"));
-
-        if (inviter.getStatus() != UserStatus.ACTIVE) {
-            throw new ForbiddenException("User is not active");
-        }
-
-        HouseholdMember membership = memberRepository
-                .findActiveByUserId(inviter.getId())
-                .orElseThrow(() -> new NotFoundException("Household not available"));
-
-        if (membership.getRole() == HouseholdRole.MEMBER) {
-            throw new ForbiddenException(
-                    "Only owners or Admins can invite members");
-        }
-
-        return new InviterContext(inviter, membership);
     }
 
     private void ensureInvitedIsNotMember(

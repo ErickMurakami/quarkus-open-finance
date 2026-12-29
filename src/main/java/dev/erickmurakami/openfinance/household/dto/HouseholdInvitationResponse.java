@@ -39,4 +39,8 @@ public record HouseholdInvitationResponse(
                 invitation.getUpdatedAt(),
                 invitation.getRejectedAt());
     }
+
+    public static HouseholdInvitationResponse fromDomain(HouseholdInvitation invitation) {
+        return fromDomain(invitation, null);
+    }
 }
