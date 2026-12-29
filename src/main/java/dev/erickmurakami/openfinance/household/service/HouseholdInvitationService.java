@@ -95,11 +95,12 @@ public class HouseholdInvitationService {
 
     @Transactional
     public void reject(SocialIdentityRequest invited, String token){
-        Instant now = Instant.now();
-        HouseholdInvitation invitation = requirePendingForInvitee(invited, token, now);
+        HouseholdInvitation invitation = requireInvitationForInvitee(invited, token);
         if(invitation.getStatus() == HouseholdInvitationStatus.REJECTED){
             return;
         }
+        Instant now = Instant.now();
+        validatePendingInvitation(invitation, now);
         invitation.reject(now);
         invitationRepository.flush();
     }
@@ -120,9 +121,7 @@ public class HouseholdInvitationService {
         }
     }
 
-    private HouseholdInvitation requirePendingForInvitee(SocialIdentityRequest identity,
-        String token,
-        Instant now){
+    private HouseholdInvitation requireInvitationForInvitee(SocialIdentityRequest identity, String token){
         String tokenHash = hashToken(token);
         HouseholdInvitation invitation = invitationRepository.findByTokenHash(tokenHash)
             .orElseThrow(() -> new NotFoundException("Invitation not found"));
@@ -132,7 +131,6 @@ public class HouseholdInvitationService {
         if(!invitation.getInvitedEmail().equals(invitedEmail)){
             throw new NotFoundException("Invitation not found");
         }
-        validatePendingInvitation(invitation, now);
         return invitation;
     }
 
