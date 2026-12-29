@@ -25,6 +25,9 @@ nb-configuration.xml
 .vscode
 .factorypath
 
+# Zed
+.zed
+
 # OSX
 .DS_Store
 

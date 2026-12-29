@@ -16,53 +16,53 @@ import jakarta.transaction.Transactional;
 @ApplicationScoped
 public class SocialLoginService {
 
-	@Inject
-	AppUserService userService;
+    @Inject
+    AppUserService userService;
 
-	@Inject
-	HouseholdService householdService;
+    @Inject
+    HouseholdService householdService;
 
-	@Inject
-	HouseholdMemberService memberService;
+    @Inject
+    HouseholdMemberService memberService;
 
-	@Transactional
-	public SocialLoginResponse login(SocialIdentityRequest identity, HouseholdRequest householdRequest){
-	    validate(identity);
-		var existing = userService.findByGoogleSubject(identity.sub());
+    @Transactional
+    public SocialLoginResponse login(SocialIdentityRequest identity, HouseholdRequest householdRequest) {
+        validate(identity);
+        var existing = userService.findByGoogleSubject(identity.sub());
 
-		if(existing.isPresent()){
-		    AppUserResponse user = existing.get();
+        if (existing.isPresent()) {
+            AppUserResponse user = existing.get();
 
-			if(user.status() != UserStatus.ACTIVE){
-			    throw new ForbiddenException("User is not active");
-			}
+            if (user.status() != UserStatus.ACTIVE) {
+                throw new ForbiddenException("User is not active");
+            }
 
-			HouseholdResponse household = memberService.findActiveHouseholdByUserId(user.id())
-			    .orElseThrow(() -> new ForbiddenException("User is not an active household member"));
+            HouseholdResponse household = memberService.findActiveHouseholdByUserId(user.id())
+                    .orElseThrow(() -> new ForbiddenException("User is not an active household member"));
 
-			if(!memberService.isActiveMember(user.id())){
+            if (!memberService.isActiveMember(user.id())) {
                 throw new ForbiddenException("User is not an active household member");
-			}
+            }
 
-			return new SocialLoginResponse(user, household, false);
-		}
+            return new SocialLoginResponse(user, household, false);
+        }
 
-		householdService.lockBootstrap();
+        householdService.lockBootstrap();
 
-		if(householdService.existsAnyHousehold()){
-		    throw new ForbiddenException("User is not authorized");
-		}
+        if (householdService.existsAnyHousehold()) {
+            throw new ForbiddenException("User is not authorized");
+        }
 
-		householdService.validateHouseholdRequest(householdRequest);
+        householdService.validateHouseholdRequest(householdRequest);
 
-		AppUserResponse user = userService.create(identity);
+        AppUserResponse user = userService.create(identity);
 
-		HouseholdResponse household = householdService.create(householdRequest, user.id());
+        HouseholdResponse household = householdService.create(householdRequest, user.id());
 
-		return new SocialLoginResponse(user, household, true);
-	}
+        return new SocialLoginResponse(user, household, true);
+    }
 
-	private void validate(SocialIdentityRequest id){
+    private void validate(SocialIdentityRequest id) {
         if (id == null
                 || id.sub() == null
                 || id.sub().isBlank()
@@ -73,5 +73,5 @@ public class SocialLoginService {
                 || !id.emailVerified()) {
             throw new ForbiddenException("Invalid social identity");
         }
-	}
+    }
 }
