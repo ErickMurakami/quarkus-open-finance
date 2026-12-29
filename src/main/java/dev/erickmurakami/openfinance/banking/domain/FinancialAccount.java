@@ -63,8 +63,8 @@ public class FinancialAccount {
     }
 
     public FinancialAccount(HouseholdMember householdMember, FinancialInstitution financialInstitution, String name,
-                            AccountType type, String currencyCode, String providerAccountId, String maskedNumber,
-                            BigDecimal currentBalance, BankConnection bankConnection, Instant balanceUpdatedAt) {
+            AccountType type, String currencyCode, String providerAccountId, String maskedNumber,
+            BigDecimal currentBalance, BankConnection bankConnection, Instant balanceUpdatedAt) {
         this.householdMember = householdMember;
         this.financialInstitution = financialInstitution;
         this.name = name;

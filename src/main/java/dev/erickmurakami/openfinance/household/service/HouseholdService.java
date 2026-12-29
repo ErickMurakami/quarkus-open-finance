@@ -38,62 +38,63 @@ public class HouseholdService {
     @Inject
     Validator validator;
 
-    public boolean existsAnyHousehold(){
+    public boolean existsAnyHousehold() {
         return householdRepository.existsAnyHousehold();
     }
 
     @Transactional
-    public HouseholdResponse create(HouseholdRequest request, UUID ownerId){
+    public HouseholdResponse create(HouseholdRequest request, UUID ownerId) {
         var user = userRepository.findByIdOptional(ownerId)
-            .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found"));
         String currencyCode = validateCurrencyCode(request.currencyCode());
         validateTimezone(request.timezone());
         Household household = new Household(request.name(), currencyCode, request.timezone());
         householdRepository.persist(household);
-        HouseholdMember member = new HouseholdMember(household, user, HouseholdRole.OWNER, HouseholdMemberStatus.ACTIVE);
+        HouseholdMember member = new HouseholdMember(household, user, HouseholdRole.OWNER,
+                HouseholdMemberStatus.ACTIVE);
         memberRepository.persist(member);
         return HouseholdResponse.fromDomain(household);
     }
 
-    private String validateCurrencyCode(String currencyCode){
-        if(currencyCode == null || currencyCode.isBlank()){
+    private String validateCurrencyCode(String currencyCode) {
+        if (currencyCode == null || currencyCode.isBlank()) {
             throw new BadRequestException("Currency code is required");
         }
 
         String normalized = currencyCode.toUpperCase(Locale.ROOT);
 
-        try{
+        try {
             Currency.getInstance(normalized);
             return normalized;
-        } catch (IllegalArgumentException ex){
+        } catch (IllegalArgumentException ex) {
             throw new BadRequestException("Invalid ISO 4217 currency code");
         }
     }
 
-    private void validateTimezone(String timezone){
-        if(timezone == null || timezone.isBlank()){
+    private void validateTimezone(String timezone) {
+        if (timezone == null || timezone.isBlank()) {
             throw new BadRequestException("Timezone is required");
         }
 
-        try{
+        try {
             ZoneId.of(timezone);
-        } catch(DateTimeException ex){
+        } catch (DateTimeException ex) {
             throw new BadRequestException("Invalid timezone");
         }
     }
 
-    public void lockBootstrap(){
+    public void lockBootstrap() {
         householdRepository.lockBootstrap();
     }
 
-    public void validateHouseholdRequest(HouseholdRequest request){
-        if(request == null){
-		    throw new BadRequestException("Household information is required");
-		}
+    public void validateHouseholdRequest(HouseholdRequest request) {
+        if (request == null) {
+            throw new BadRequestException("Household information is required");
+        }
 
         var violations = validator.validate(request);
 
-        if(!violations.isEmpty()){
+        if (!violations.isEmpty()) {
             throw new ConstraintViolationException(violations);
         }
     }

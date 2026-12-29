@@ -19,10 +19,7 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "household_members", uniqueConstraints = {
-        @UniqueConstraint(
-            name = "uk_household_member_user",
-            columnNames = {"household_id", "user_id"}
-        )
+        @UniqueConstraint(name = "uk_household_member_user", columnNames = { "household_id", "user_id" })
 })
 public class HouseholdMember {
 
@@ -60,27 +57,27 @@ public class HouseholdMember {
         this.joinedAt = LocalDateTime.now();
     }
 
-	public UUID getId() {
-		return id;
-	}
+    public UUID getId() {
+        return id;
+    }
 
-	public Household getHousehold() {
-		return household;
-	}
+    public Household getHousehold() {
+        return household;
+    }
 
-	public AppUser getUser() {
-		return user;
-	}
+    public AppUser getUser() {
+        return user;
+    }
 
-	public HouseholdRole getRole() {
-		return role;
-	}
+    public HouseholdRole getRole() {
+        return role;
+    }
 
-	public HouseholdMemberStatus getStatus() {
-		return status;
-	}
+    public HouseholdMemberStatus getStatus() {
+        return status;
+    }
 
-	public LocalDateTime getJoinedAt() {
-		return joinedAt;
-	}
+    public LocalDateTime getJoinedAt() {
+        return joinedAt;
+    }
 }

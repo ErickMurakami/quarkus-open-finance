@@ -19,15 +19,10 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(
-    name = "financial_transactions",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "uk_transaction_account_provider_id",
-            columnNames = {"financial_account_id", "provider_transaction_id"}
-        )
-    }
-)
+@Table(name = "financial_transactions", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_transaction_account_provider_id", columnNames = { "financial_account_id",
+                "provider_transaction_id" })
+})
 public class FinancialTransaction {
 
     @Id
@@ -78,19 +73,18 @@ public class FinancialTransaction {
     }
 
     public FinancialTransaction(
-        FinancialAccount financialAccount,
-        String providerTransactionId,
-        String description,
-        String merchantName,
-        BigDecimal amount,
-        String currencyCode,
-        TransactionType type,
-        TransactionStatus status,
-        Instant transactionDate,
-        Instant postedAt,
-        InstallmentPlan installmentPlan,
-        Integer installmentNumber
-    ) {
+            FinancialAccount financialAccount,
+            String providerTransactionId,
+            String description,
+            String merchantName,
+            BigDecimal amount,
+            String currencyCode,
+            TransactionType type,
+            TransactionStatus status,
+            Instant transactionDate,
+            Instant postedAt,
+            InstallmentPlan installmentPlan,
+            Integer installmentNumber) {
         this.financialAccount = financialAccount;
         this.providerTransactionId = providerTransactionId;
         this.description = description;

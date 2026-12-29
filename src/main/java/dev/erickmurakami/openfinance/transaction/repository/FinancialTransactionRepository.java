@@ -7,6 +7,6 @@ import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
-public class FinancialTransactionRepository implements PanacheRepositoryBase<FinancialTransaction, UUID>{
+public class FinancialTransactionRepository implements PanacheRepositoryBase<FinancialTransaction, UUID> {
 
 }

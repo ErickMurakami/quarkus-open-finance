@@ -28,7 +28,8 @@ public class BankConnection {
     protected BankConnection() {
     }
 
-    public BankConnection(String provider, String externalItemId, ConnectionStatus status, Instant consentExpiresAt, Instant lastSyncedAt) {
+    public BankConnection(String provider, String externalItemId, ConnectionStatus status, Instant consentExpiresAt,
+            Instant lastSyncedAt) {
         this.provider = provider;
         this.externalItemId = externalItemId;
         this.status = status;

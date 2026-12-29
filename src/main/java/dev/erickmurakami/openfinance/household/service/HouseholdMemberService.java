@@ -14,12 +14,12 @@ public class HouseholdMemberService {
     @Inject
     HouseholdMemberRepository repository;
 
-    public Optional<HouseholdResponse> findActiveHouseholdByUserId(UUID userId){
+    public Optional<HouseholdResponse> findActiveHouseholdByUserId(UUID userId) {
         return repository.findActiveByUserId(userId)
-            .map(m -> HouseholdResponse.fromDomain(m.getHousehold()));
+                .map(m -> HouseholdResponse.fromDomain(m.getHousehold()));
     }
 
-    public boolean isActiveMember(UUID userId){
+    public boolean isActiveMember(UUID userId) {
         return repository.findActiveByUserId(userId).isPresent();
     }
 

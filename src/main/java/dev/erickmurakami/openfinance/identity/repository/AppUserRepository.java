@@ -8,21 +8,21 @@ import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
-public class AppUserRepository implements PanacheRepositoryBase<AppUser, UUID>{
+public class AppUserRepository implements PanacheRepositoryBase<AppUser, UUID> {
 
-    public Optional<AppUser> findByEmail(String email){
+    public Optional<AppUser> findByEmail(String email) {
         return find("email", email).firstResultOptional();
     }
 
-    public Optional<AppUser> findByGoogleSubject(String googleSubject){
+    public Optional<AppUser> findByGoogleSubject(String googleSubject) {
         return find("googleSubject", googleSubject).firstResultOptional();
     }
 
-    public boolean existsByEmail(String email){
+    public boolean existsByEmail(String email) {
         return count("email", email) > 0;
     }
 
-    public boolean existsByGoogleSubject(String googleSubject){
+    public boolean existsByGoogleSubject(String googleSubject) {
         return count("googleSubject", googleSubject) > 0;
     }
 }

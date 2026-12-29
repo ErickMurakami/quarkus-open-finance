@@ -55,8 +55,8 @@ public class InstallmentPlan {
     }
 
     public InstallmentPlan(Household household, String description,
-                           BigDecimal totalAmount, BigDecimal installmentAmount, Integer totalInstallments,
-                           LocalDate purchaseDate, String currencyCode, InstallmentPlanStatus status) {
+            BigDecimal totalAmount, BigDecimal installmentAmount, Integer totalInstallments,
+            LocalDate purchaseDate, String currencyCode, InstallmentPlanStatus status) {
         this.household = household;
         this.description = description;
         this.totalAmount = totalAmount;

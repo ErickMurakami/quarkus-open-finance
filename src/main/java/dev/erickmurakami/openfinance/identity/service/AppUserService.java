@@ -17,13 +17,13 @@ public class AppUserService {
     @Inject
     AppUserRepository repository;
 
-    public Optional<AppUserResponse> findByGoogleSubject(String googleSubject){
+    public Optional<AppUserResponse> findByGoogleSubject(String googleSubject) {
         return repository.findByGoogleSubject(googleSubject)
-            .map(AppUserResponse::fromDomain);
+                .map(AppUserResponse::fromDomain);
     }
 
     @Transactional
-    public AppUserResponse create(SocialIdentityRequest id){
+    public AppUserResponse create(SocialIdentityRequest id) {
         AppUser user = new AppUser(id.sub(), id.email(), id.name(), UserStatus.ACTIVE);
         repository.persist(user);
         return AppUserResponse.fromDomain(user);

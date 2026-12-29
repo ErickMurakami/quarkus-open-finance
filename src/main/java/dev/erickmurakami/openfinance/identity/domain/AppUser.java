@@ -42,25 +42,24 @@ public class AppUser {
         this.status = status;
     }
 
-	public UUID getId() {
-		return id;
-	}
+    public UUID getId() {
+        return id;
+    }
 
-	public String getGoogleSubject() {
-		return googleSubject;
-	}
+    public String getGoogleSubject() {
+        return googleSubject;
+    }
 
-	public String getEmail() {
-		return email;
-	}
+    public String getEmail() {
+        return email;
+    }
 
-	public String getName() {
-		return name;
-	}
+    public String getName() {
+        return name;
+    }
 
-	public UserStatus getStatus() {
-		return status;
-	}
-
+    public UserStatus getStatus() {
+        return status;
+    }
 
 }

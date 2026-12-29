@@ -38,7 +38,8 @@ public class AccountBalance {
     protected AccountBalance() {
     }
 
-    public AccountBalance(FinancialAccount financialAccount, BigDecimal availableBalance, BigDecimal currentBalance, Instant recordedAt) {
+    public AccountBalance(FinancialAccount financialAccount, BigDecimal availableBalance, BigDecimal currentBalance,
+            Instant recordedAt) {
         this.financialAccount = financialAccount;
         this.availableBalance = availableBalance;
         this.currentBalance = currentBalance;

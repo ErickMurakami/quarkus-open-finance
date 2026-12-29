@@ -5,9 +5,6 @@ import java.util.UUID;
 import jakarta.validation.constraints.NotBlank;
 
 public record CreateHouseholdInvitationRequest(
-    @NotBlank
-    String invitedEmail,
-    @NotBlank
-    UUID householdId
-) {
+        @NotBlank String invitedEmail,
+        @NotBlank UUID householdId) {
 }

@@ -35,7 +35,8 @@ public class FinancialInstitution {
     protected FinancialInstitution() {
     }
 
-    public FinancialInstitution(String provider, String providerConnectorId, String name, String logoUrl, String countryCode) {
+    public FinancialInstitution(String provider, String providerConnectorId, String name, String logoUrl,
+            String countryCode) {
         this.provider = provider;
         this.providerConnectorId = providerConnectorId;
         this.name = name;

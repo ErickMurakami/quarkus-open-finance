@@ -68,17 +68,16 @@ public class HouseholdInvitation {
     @Column(name = "rejected_at", nullable = true)
     private Instant rejectedAt;
 
-    protected HouseholdInvitation(){
+    protected HouseholdInvitation() {
     }
 
     public HouseholdInvitation(
-        Household household,
-        String invitedEmail,
-        String tokenHash,
-        AppUser invitedBy,
-        Instant createdAt,
-        Instant expiresAt
-    ){
+            Household household,
+            String invitedEmail,
+            String tokenHash,
+            AppUser invitedBy,
+            Instant createdAt,
+            Instant expiresAt) {
         this.household = household;
         this.invitedEmail = invitedEmail;
         this.tokenHash = tokenHash;
@@ -89,80 +88,79 @@ public class HouseholdInvitation {
         this.updatedAt = createdAt;
     }
 
-
-    public void revoke(AppUser user, Instant now){
+    public void revoke(AppUser user, Instant now) {
         this.revokedBy = user;
         this.revokedAt = now;
         this.status = HouseholdInvitationStatus.REVOKED;
         this.updatedAt = now;
     }
 
-    public void reject(Instant now){
+    public void reject(Instant now) {
         this.rejectedAt = now;
         this.status = HouseholdInvitationStatus.REJECTED;
         this.updatedAt = now;
     }
 
-    public void accept(AppUser user, Instant now){
+    public void accept(AppUser user, Instant now) {
         this.acceptedBy = user;
         this.acceptedAt = now;
         this.status = HouseholdInvitationStatus.ACCEPTED;
         this.updatedAt = now;
     }
 
-	public UUID getId() {
-		return id;
-	}
+    public UUID getId() {
+        return id;
+    }
 
-	public Household getHousehold() {
-		return household;
-	}
+    public Household getHousehold() {
+        return household;
+    }
 
-	public String getInvitedEmail() {
-		return invitedEmail;
-	}
+    public String getInvitedEmail() {
+        return invitedEmail;
+    }
 
-	public String getTokenHash() {
-		return tokenHash;
-	}
+    public String getTokenHash() {
+        return tokenHash;
+    }
 
-	public HouseholdInvitationStatus getStatus() {
-		return status;
-	}
+    public HouseholdInvitationStatus getStatus() {
+        return status;
+    }
 
-	public AppUser getInvitedBy() {
-		return invitedBy;
-	}
+    public AppUser getInvitedBy() {
+        return invitedBy;
+    }
 
-	public Instant getCreatedAt() {
-		return createdAt;
-	}
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 
-	public Instant getExpiresAt() {
-		return expiresAt;
-	}
+    public Instant getExpiresAt() {
+        return expiresAt;
+    }
 
-	public Instant getAcceptedAt() {
-		return acceptedAt;
-	}
+    public Instant getAcceptedAt() {
+        return acceptedAt;
+    }
 
-	public AppUser getAcceptedBy() {
-		return acceptedBy;
-	}
+    public AppUser getAcceptedBy() {
+        return acceptedBy;
+    }
 
-	public Instant getRevokedAt() {
-		return revokedAt;
-	}
+    public Instant getRevokedAt() {
+        return revokedAt;
+    }
 
-	public AppUser getRevokedBy() {
-		return revokedBy;
-	}
+    public AppUser getRevokedBy() {
+        return revokedBy;
+    }
 
-	public Instant getUpdatedAt() {
-		return updatedAt;
-	}
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
 
-	public Instant getRejectedAt(){
-	    return rejectedAt;
-	}
+    public Instant getRejectedAt() {
+        return rejectedAt;
+    }
 }

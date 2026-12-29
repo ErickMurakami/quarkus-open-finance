@@ -37,19 +37,19 @@ public class SocialLoginResource {
     @POST
     @Path("/login")
     @RequestBody(required = false)
-    public SocialLoginResponse login(HouseholdRequest request){
+    public SocialLoginResponse login(HouseholdRequest request) {
         SocialIdentityRequest id = new SocialIdentityRequest(
-           jwt.getSubject(),
-           jwt.getClaim("email"),
-           jwt.getClaim("name"),
-           Boolean.TRUE.equals(jwt.getClaim("email_verified")));
+                jwt.getSubject(),
+                jwt.getClaim("email"),
+                jwt.getClaim("name"),
+                Boolean.TRUE.equals(jwt.getClaim("email_verified")));
 
         return service.login(id, request);
     }
 
     @POST
     @Path("/logout")
-    public Response logoout(){
+    public Response logoout() {
         session.logout().await().indefinitely();
         return Response.noContent().build();
     }
