@@ -1,11 +1,13 @@
 package dev.erickmurakami.openfinance.household.repository;
 
+import java.util.UUID;
+
 import dev.erickmurakami.openfinance.household.domain.Household;
-import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
-public class HouseholdRepository implements PanacheRepository<Household>{
+public class HouseholdRepository implements PanacheRepositoryBase<Household, UUID>{
 
     public boolean existsAnyHousehold(){
         return count() > 0;

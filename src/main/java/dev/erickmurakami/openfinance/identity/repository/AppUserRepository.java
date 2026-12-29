@@ -4,15 +4,11 @@ import java.util.Optional;
 import java.util.UUID;
 
 import dev.erickmurakami.openfinance.identity.domain.AppUser;
-import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
 import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
-public class AppUserRepository implements PanacheRepository<AppUser>{
-
-    public Optional<AppUser> findByIdOptional(UUID id){
-        return find("id = ?1", id).firstResultOptional();
-    }
+public class AppUserRepository implements PanacheRepositoryBase<AppUser, UUID>{
 
     public Optional<AppUser> findByEmail(String email){
         return find("email", email).firstResultOptional();
