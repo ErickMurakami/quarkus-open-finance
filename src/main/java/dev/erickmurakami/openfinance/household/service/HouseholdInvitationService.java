@@ -49,12 +49,15 @@ public class HouseholdInvitationService {
     @Inject
     AppUserRepository userRepository;
 
+    @Inject
+    HouseholdAccessService accessService;
+
     @Transactional
     public HouseholdInvitationResponse create(
             SocialIdentityRequest identity,
             UUID householdId,
             CreateHouseholdInvitationRequest request) {
-        InviterContext inviter = requireHouseholdManager(identity, householdId);
+        MembershipContext inviter = accessService.requireHouseholdManager(identity, householdId);
 
         Household household = inviter.household();
 
@@ -87,7 +90,7 @@ public class HouseholdInvitationService {
         HouseholdInvitation invitation = invitationRepository
                 .findByIdOptional(invitationId)
                 .orElseThrow(() -> new NotFoundException("Invitation not found"));
-        InviterContext revoker = requireHouseholdManager(identity, invitation.getHousehold().getId());
+        MembershipContext revoker = accessService.requireHouseholdManager(identity, invitation.getHousehold().getId());
 
         if (!invitation
                 .getHousehold()
@@ -170,7 +173,7 @@ public class HouseholdInvitationService {
     }
 
     public List<HouseholdInvitationResponse> list(SocialIdentityRequest identity, UUID householdId) {
-        requireHouseholdManager(identity, householdId);
+        accessService.requireHouseholdManager(identity, householdId);
         return invitationRepository.listFromHouseholdId(householdId)
                 .stream()
                 .map(HouseholdInvitationResponse::fromDomain)
@@ -194,18 +197,6 @@ public class HouseholdInvitationService {
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException("SHA-256 not available", ex);
         }
-    }
-
-    private InviterContext requireHouseholdManager(SocialIdentityRequest identity, UUID householdId) {
-        requireSocialIdentity(identity);
-        AppUser user = userRepository.findByEmail(identity.email().trim().toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> new NotFoundException("Household not found"));
-        HouseholdMember member = memberRepository.findActiveByUserId(user.getId())
-                .orElseThrow(() -> new NotFoundException("Household not found"));
-        if (member.getRole() == HouseholdRole.MEMBER) {
-            throw new ForbiddenException("Only owners or admins can manage invitations");
-        }
-        return new InviterContext(user, member);
     }
 
     private HouseholdInvitation requireInvitationForInvitee(
@@ -277,12 +268,6 @@ public class HouseholdInvitationService {
 
         if (!invitation.getExpiresAt().isAfter(now)) {
             throw new ClientErrorException("Invitation is expired", 409);
-        }
-    }
-
-    private record InviterContext(AppUser inviter, HouseholdMember membership) {
-        public Household household() {
-            return membership.getHousehold();
         }
     }
 }
