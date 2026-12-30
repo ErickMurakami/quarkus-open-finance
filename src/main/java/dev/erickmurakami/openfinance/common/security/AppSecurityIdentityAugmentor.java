@@ -1,6 +1,9 @@
 package dev.erickmurakami.openfinance.common.security;
 
 import java.util.List;
+
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
 import dev.erickmurakami.openfinance.household.repository.HouseholdMemberRepository;
 import dev.erickmurakami.openfinance.identity.domain.AppUser;
 import dev.erickmurakami.openfinance.identity.domain.UserStatus;
@@ -32,7 +35,9 @@ public class AppSecurityIdentityAugmentor implements SecurityIdentityAugmentor {
         if (identity.isAnonymous()) {
             return Uni.createFrom().item(identity);
         }
-        String sub = identity.getPrincipal().getName();
+        String sub = identity.getPrincipal() instanceof JsonWebToken jwt
+                ? jwt.getSubject()
+                : identity.getPrincipal().getName();
 
         return context.runBlocking(() -> enrich(identity, sub));
     }
