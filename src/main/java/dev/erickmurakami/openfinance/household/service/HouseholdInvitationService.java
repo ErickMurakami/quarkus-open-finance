@@ -1,7 +1,19 @@
 package dev.erickmurakami.openfinance.household.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Base64;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
+
 import dev.erickmurakami.openfinance.common.security.MembershipClaim;
-import dev.erickmurakami.openfinance.household.domain.Household;
 import dev.erickmurakami.openfinance.household.domain.HouseholdInvitation;
 import dev.erickmurakami.openfinance.household.domain.HouseholdInvitationStatus;
 import dev.erickmurakami.openfinance.household.domain.HouseholdMember;
@@ -26,18 +38,6 @@ import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ClientErrorException;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotFoundException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.Base64;
-import java.util.HexFormat;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.UUID;
 
 @ApplicationScoped
 public class HouseholdInvitationService {
@@ -93,16 +93,16 @@ public class HouseholdInvitationService {
     }
 
     @Transactional
-    public void revoke(SocialIdentityRequest identity, UUID invitationId) {
+    public void revoke(SecurityIdentity identity, UUID invitationId) {
         HouseholdInvitation invitation = invitationRepository
                 .findByIdOptional(invitationId)
                 .orElseThrow(() -> new NotFoundException("Invitation not found"));
-        MembershipContext revoker = accessService.requireHouseholdManager(identity, invitation.getHousehold().getId());
+        MembershipClaim revoker = accessService.requireHouseholdManager(identity, invitation.getHousehold().getId());
 
         if (!invitation
                 .getHousehold()
                 .getId()
-                .equals(revoker.household().getId())) {
+                .equals(revoker.householdId())) {
             throw new NotFoundException("Invitation not found");
         }
 
@@ -110,7 +110,8 @@ public class HouseholdInvitationService {
             throw new ClientErrorException("Invitation is not pending", 409);
         }
 
-        invitation.revoke(revoker.inviter(), Instant.now());
+        AppUser user = userRepository.findById(revoker.userId());
+        invitation.revoke(user, Instant.now());
         invitationRepository.flush();
     }
 
@@ -179,7 +180,8 @@ public class HouseholdInvitationService {
                 created);
     }
 
-    public List<HouseholdInvitationResponse> list(SocialIdentityRequest identity, UUID householdId) {
+    @Transactional
+    public List<HouseholdInvitationResponse> list(SecurityIdentity identity, UUID householdId) {
         accessService.requireHouseholdManager(identity, householdId);
         return invitationRepository.listFromHouseholdId(householdId)
                 .stream()
