@@ -7,7 +7,7 @@ import java.util.UUID;
 import dev.erickmurakami.openfinance.household.dto.HouseholdMemberResponse;
 import dev.erickmurakami.openfinance.household.dto.HouseholdResponse;
 import dev.erickmurakami.openfinance.household.repository.HouseholdMemberRepository;
-import dev.erickmurakami.openfinance.identity.dto.SocialIdentityRequest;
+import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -20,7 +20,7 @@ public class HouseholdMemberService {
     @Inject
     HouseholdAccessService accessService;
 
-    public List<HouseholdMemberResponse> listMembers(SocialIdentityRequest identity, UUID householdId) {
+    public List<HouseholdMemberResponse> listMembers(SecurityIdentity identity, UUID householdId) {
         accessService.requireHouseholdManager(identity, householdId);
         return repository.listHouseholdMembers(householdId)
                 .stream()
